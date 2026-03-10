@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hot Wheels — Esquema Elétrico 50 LEDs</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:16px}
+    body{background:#0d0d0d;min-height:100vh;font-family:'Courier New',monospace;color:#e0e0e0;overflow-x:hidden}
+
+    /* HEADER */
+    #header{background:#1a0000;border-bottom:3px solid #ff3300;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    #badge{background:#ff3300;color:#fff;font-weight:900;font-size:11px;padding:4px 9px;letter-spacing:2px;transform:skewX(-8deg);display:inline-block;white-space:nowrap}
+    #title{font-size:clamp(12px,3vw,17px);font-weight:700;letter-spacing:1px;color:#ff8c00;line-height:1.3}
+    #rev{margin-left:auto;font-size:10px;color:#555;letter-spacing:1px;white-space:nowrap}
+
+    /* TABS */
+    #tabs{display:flex;border-bottom:1px solid #333;padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    #tabs::-webkit-scrollbar{display:none}
+    .tab-btn{background:none;border:none;cursor:pointer;padding:10px 14px;font-family:'Courier New',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#555;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;flex-shrink:0}
+    .tab-btn.active{color:#ff8c00;border-bottom-color:#ff8c00;font-weight:700}
+
+    /* CONTENT */
+    #content{padding:16px}
+    .panel{display:none}.panel.active{display:block}
+
+    /* SPECS BAR */
+    #specs-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;background:#111;border:1px solid #333;padding:10px 14px;margin-bottom:16px;border-radius:4px}
+    .spec-item{display:flex;flex-direction:column;gap:2px}
+    .spec-key{font-size:9px;color:#666;letter-spacing:1px}
+    .spec-val{font-size:12px;color:#ff8c00;font-weight:700}
+
+    /* SVG WRAPPERS */
+    .svg-wrap{background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:12px;overflow:hidden}
+    .svg-wrap svg{display:block;width:100%;height:auto}
+    .svg-wrap-dark{background:#08080f;border-color:#1a1a33}
+
+    /* CALLOUTS */
+    #callouts{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+    .callout{background:#111;padding:10px 12px;border-radius:3px}
+    .callout-label{font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:3px}
+    .callout-desc{color:#888;font-size:10px;line-height:1.5}
+
+    /* TABLE */
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+    thead tr{border-bottom:2px solid #ff3300}
+    th{text-align:left;padding:8px 12px;color:#ff8c00;font-size:10px;letter-spacing:1px}
+    tbody tr{border-bottom:1px solid #1a1a1a}
+    tbody tr:nth-child(odd){background:#0d0d0d}
+    tbody tr:nth-child(even){background:#111}
+    td{padding:8px 12px}
+    .td-num{color:#444}.td-comp{color:#e0e0e0;font-weight:700}.td-val{color:#ff8c00}.td-qty{color:#00ffcc;font-weight:700;font-size:14px}.td-obs{color:#666;font-size:10px}
+
+    /* CALC BOX */
+    #calc-box{margin-top:16px;background:#111;border:1px solid #333;border-radius:4px;padding:12px 16px}
+    #calc-title{color:#ff8c00;font-size:10px;letter-spacing:2px;margin-bottom:8px}
+    #calc-body{color:#888;font-size:12px;line-height:2}
+    #calc-body .lbl{color:#e0e0e0}
+
+    /* STEPS */
+    #steps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+    .step-card{background:#111;border-radius:6px;padding:12px 14px}
+    .step-header{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .step-badge{font-weight:900;font-size:10px;padding:3px 7px;border-radius:3px;letter-spacing:1px;color:#000;white-space:nowrap}
+    .step-title{font-weight:700;font-size:12px}
+    .step-list{list-style:none;padding:0}
+    .step-list li{color:#999;font-size:11px;line-height:1.8;display:flex;gap:6px;align-items:flex-start}
+
+    /* LAYOUT LEGEND */
+    .layout-legend{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}
+    .legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:#888}
+
+    /* MOBILE TWEAKS */
+    @media(max-width:480px){
+      #rev{display:none}
+      #content{padding:10px}
+      .tab-btn{padding:10px 10px;font-size:9px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div id="badge">HOT WHEELS</div>
+  <div id="title">MOSTRUÁRIO 5×10 — ESQUEMA ELÉTRICO 50 LEDs</div>
+  <div id="rev">REV 2.0 · 2026</div>
+</div>
+
+<div id="tabs">
+  <button class="tab-btn active" data-tab="schematic">Esquema Elétrico</button>
+  <button class="tab-btn" data-tab="layout">Layout Físico</button>
+  <button class="tab-btn" data-tab="bom">Lista de Peças</button>
+  <button class="tab-btn" data-tab="montagem">Montagem</button>
+</div>
+
+<div id="content">
+
+  <!-- SCHEMATIC -->
+  <div id="panel-schematic" class="panel active">
+    <div id="specs-bar">
+      <div class="spec-item"><span class="spec-key">Tensão</span><span class="spec-val">6V (4×AA)</span></div>
+      <div class="spec-item"><span class="spec-key">Grade</span><span class="spec-val">5L × 10C</span></div>
+      <div class="spec-item"><span class="spec-key">LEDs</span><span class="spec-val">50× Branco</span></div>
+      <div class="spec-item"><span class="spec-key">Resistor/LED</span><span class="spec-val">330Ω ¼W</span></div>
+      <div class="spec-item"><span class="spec-key">Corrente/LED</span><span class="spec-val">~9mA</span></div>
+      <div class="spec-item"><span class="spec-key">Corrente Total</span><span class="spec-val">~455mA</span></div>
+      <div class="spec-item"><span class="spec-key">Autonomia</span><span class="spec-val">~5,5h</span></div>
+    </div>
+    <div class="svg-wrap" id="schematic-wrap"></div>
+    <div id="callouts">
+      <div class="callout" style="border-left:3px solid #ff4444">
+        <div class="callout-label" style="color:#ff4444">Barra VCC (vermelha)</div>
+        <div class="callout-desc">Bateria (+) → switch → barra horizontal → 50 resistores</div>
+      </div>
+      <div class="callout" style="border-left:3px solid #4488ff">
+        <div class="callout-label" style="color:#4488ff">Barra GND (azul)</div>
+        <div class="callout-desc">Bateria (−) → barra horizontal → cátodo dos 50 LEDs</div>
+      </div>
+      <div class="callout" style="border-left:3px solid #00ffcc">
+        <div class="callout-label" style="color:#00ffcc">50 LEDs em paralelo</div>
+        <div class="callout-desc">Ânodo → 330Ω → VCC · Cátodo direto → GND. Todos independentes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div id="panel-layout" class="panel">
+    <div style="margin-bottom:12px;color:#666;font-size:10px;letter-spacing:1px">LAYOUT FÍSICO — VISTA SUPERIOR (5 LINHAS × 10 COLUNAS)</div>
+    <div class="svg-wrap svg-wrap-dark" id="layout-wrap"></div>
+    <div class="layout-legend">
+      <div class="legend-item"><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#00ffcc" fill-opacity="0.25" stroke="#00ffcc" stroke-width="1.5"/><circle cx="9" cy="9" r="3" fill="#00ffcc" fill-opacity="0.7"/></svg>LED (buraquinho)</div>
+      <div class="legend-item"><svg width="20" height="8"><line x1="0" y1="4" x2="20" y2="4" stroke="#ff4444" stroke-width="2.5"/></svg>VCC (+)</div>
+      <div class="legend-item"><svg width="20" height="8"><line x1="0" y1="4" x2="20" y2="4" stroke="#4488ff" stroke-width="2.5"/></svg>GND (−)</div>
+      <div class="legend-item"><svg width="20" height="10"><rect x="2" y="1" width="16" height="8" rx="2" fill="none" stroke="#ffcc00" stroke-width="1.5"/></svg>Resistor 330Ω</div>
+    </div>
+  </div>
+
+  <!-- BOM -->
+  <div id="panel-bom" class="panel">
+    <div style="margin-bottom:12px;color:#666;font-size:10px;letter-spacing:1px">LISTA DE MATERIAIS — BILL OF MATERIALS</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Componente</th><th>Valor / Tipo</th><th>Qtd</th><th>Obs</th></tr></thead>
+        <tbody>
+          <tr><td class="td-num">1</td><td class="td-comp">LED 5mm Branco</td><td class="td-val">Vf≈3.0V · If=9mA</td><td class="td-qty">50</td><td class="td-obs">Amarelo: Vf≈2.1V → usar 470Ω</td></tr>
+          <tr><td class="td-num">2</td><td class="td-comp">Resistor</td><td class="td-val">330Ω · ¼W · 5%</td><td class="td-qty">50</td><td class="td-obs">1 por LED — obrigatório!</td></tr>
+          <tr><td class="td-num">3</td><td class="td-comp">Porta-pilhas</td><td class="td-val">4×AA em série</td><td class="td-qty">1</td><td class="td-obs">Caixa com fio + conector</td></tr>
+          <tr><td class="td-num">4</td><td class="td-comp">Pilhas AA</td><td class="td-val">1,5V alcalina</td><td class="td-qty">4</td><td class="td-obs">4× em série = 6V total</td></tr>
+          <tr><td class="td-num">5</td><td class="td-comp">Chave / Switch</td><td class="td-val">ON-OFF mini toggle</td><td class="td-qty">1</td><td class="td-obs">Qualquer chave 6V ≥ 1A</td></tr>
+          <tr><td class="td-num">6</td><td class="td-comp">Fio flexível</td><td class="td-val">28–22 AWG</td><td class="td-qty">~4m</td><td class="td-obs">Vermelho (+) e preto (−)</td></tr>
+          <tr><td class="td-num">7</td><td class="td-comp">Protoboard / PCB</td><td class="td-val">—</td><td class="td-qty">1</td><td class="td-obs">Para concentrar conexões</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="calc-box">
+      <div id="calc-title">CÁLCULO DOS RESISTORES</div>
+      <div id="calc-body">
+        <span class="lbl">Fórmula:</span> R = (Vcc − Vf) / If<br>
+        <span class="lbl">LED Branco:</span> (6V − 3.0V) / 0.009A = <span style="color:#00ffcc">333Ω → usar 330Ω</span><br>
+        <span class="lbl">LED Amarelo:</span> (6V − 2.1V) / 0.009A = <span style="color:#ffcc00">433Ω → usar 470Ω</span><br>
+        <span class="lbl">LED Vermelho:</span> (6V − 2.0V) / 0.009A = <span style="color:#ff4444">444Ω → usar 470Ω</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTAGEM -->
+  <div id="panel-montagem" class="panel">
+    <div id="steps-grid">
+      <div class="step-card" style="border:1px solid #ff8c0044">
+        <div class="step-header"><div class="step-badge" style="background:#ff8c00">PASSO 01</div><div class="step-title" style="color:#ff8c00">Monte o porta-pilhas</div></div>
+        <ul class="step-list">
+          <li><span style="color:#ff8c00">›</span>4 pilhas AA em série = 6V total</li>
+          <li><span style="color:#ff8c00">›</span>Identifique fio vermelho (+) e preto (−)</li>
+          <li><span style="color:#ff8c00">›</span>Fio vermelho ao terminal de entrada da chave</li>
+        </ul>
+      </div>
+      <div class="step-card" style="border:1px solid #ff330044">
+        <div class="step-header"><div class="step-badge" style="background:#ff3300">PASSO 02</div><div class="step-title" style="color:#ff3300">Instale a chave (switch)</div></div>
+        <ul class="step-list">
+          <li><span style="color:#ff3300">›</span>Posicione em local acessível no mostruário</li>
+          <li><span style="color:#ff3300">›</span>Terminal 1 → fio (+) das pilhas</li>
+          <li><span style="color:#ff3300">›</span>Terminal 2 → barra VCC (fio vermelho)</li>
+        </ul>
+      </div>
+      <div class="step-card" style="border:1px solid #ffcc0044">
+        <div class="step-header"><div class="step-badge" style="background:#ffcc00">PASSO 03</div><div class="step-title" style="color:#ffcc00">Passe os barramentos</div></div>
+        <ul class="step-list">
+          <li><span style="color:#ffcc00">›</span>Fio vermelho na traseira, pelas 10 colunas (VCC)</li>
+          <li><span style="color:#ffcc00">›</span>Fio preto na base, pelas 10 colunas (GND)</li>
+          <li><span style="color:#ffcc00">›</span>Derivações nos 50 pontos (5L × 10C)</li>
+        </ul>
+      </div>
+      <div class="step-card" style="border:1px solid #00ffcc44">
+        <div class="step-header"><div class="step-badge" style="background:#00ffcc">PASSO 04</div><div class="step-title" style="color:#00ffcc">Solde cada LED + resistor</div></div>
+        <ul class="step-list">
+          <li><span style="color:#00ffcc">›</span>330Ω na perna longa do LED (ânodo +)</li>
+          <li><span style="color:#00ffcc">›</span>Outra ponta do resistor → VCC (vermelho)</li>
+          <li><span style="color:#00ffcc">›</span>Perna curta (cátodo −) → GND (preto)</li>
+          <li><span style="color:#00ffcc">›</span>Repita para os 50 buraquinhos</li>
+        </ul>
+      </div>
+      <div class="step-card" style="border:1px solid #aa88ff44">
+        <div class="step-header"><div class="step-badge" style="background:#aa88ff">PASSO 05</div><div class="step-title" style="color:#aa88ff">Oriente os LEDs</div></div>
+        <ul class="step-list">
+          <li><span style="color:#aa88ff">›</span>LEDs apontam para cima, iluminando os carrinhos</li>
+          <li><span style="color:#aa88ff">›</span>Perna longa (ânodo) → resistor → VCC</li>
+          <li><span style="color:#aa88ff">›</span>Perna curta (cátodo) → GND direto</li>
+        </ul>
+      </div>
+      <div class="step-card" style="border:1px solid #44ff8844">
+        <div class="step-header"><div class="step-badge" style="background:#44ff88">PASSO 06</div><div class="step-title" style="color:#44ff88">Teste e finalize</div></div>
+        <ul class="step-list">
+          <li><span style="color:#44ff88">›</span>Insira pilhas e ligue a chave antes de fixar</li>
+          <li><span style="color:#44ff88">›</span>Todos os 50 LEDs devem acender</li>
+          <li><span style="color:#44ff88">›</span>LED apagado: checar polaridade ou resistor</li>
+          <li><span style="color:#44ff88">›</span>Organize com abraçadeiras ou fita isolante</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── HELPERS ───────────────────────────────────────────
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function line(x1,y1,x2,y2,stroke,sw,dash){
+  const a={x1,y1,x2,y2,stroke,'stroke-width':sw||1.5};
+  if(dash) a['stroke-dasharray']=dash;
+  return el('line',a);
+}
+function text(x,y,txt,fill,fs,anchor,fw){
+  return el('text',{x,y,fill,'font-size':fs||8,'font-family':'Courier New','text-anchor':anchor||'middle','font-weight':fw||'normal'},txt);
+}
+function rect(x,y,w,h,rx,fill,stroke,sw){
+  return el('rect',{x,y,width:w,height:h,rx:rx||0,fill:fill||'none',stroke:stroke||'none','stroke-width':sw||1});
+}
+function circle(cx,cy,r,fill,stroke,sw){
+  return el('circle',{cx,cy,r,fill:fill||'none',stroke:stroke||'none','stroke-width':sw||1});
+}
+
+// ─── SCHEMATIC ─────────────────────────────────────────
+function buildSchematic() {
+  const COLS=10, ROWS=5;
+  const colStep=70, rowStep=68;
+  const ox=118, oy=88;          // origin of first LED column/row
+  const vccY=52, gndY=oy+ROWS*rowStep+12;
+  const W=ox+(COLS-1)*colStep+80;
+  const H=gndY+48;
+
+  const svg = el('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'xMidYMid meet'});
+
+  // grid
+  const defs=el('defs',{});
+  const pat=el('pattern',{id:'sg',width:18,height:18,patternUnits:'userSpaceOnUse'});
+  pat.appendChild(el('path',{d:'M18 0L0 0 0 18',fill:'none',stroke:'#0f200f','stroke-width':1}));
+  defs.appendChild(pat); svg.appendChild(defs);
+  svg.appendChild(rect(0,0,W,H,0,'url(#sg)'));
+
+  // Battery
+  const bx=14, by=vccY+18;
+  svg.appendChild(rect(bx,by,44,86,5,'#1a1a1a','#555',1.5));
+  svg.appendChild(text(bx+22,by+15,'4×AA','#aaa',8));
+  svg.appendChild(text(bx+22,by+27,'6V','#888',8));
+  for(let i=0;i<4;i++) svg.appendChild(rect(bx+7,by+33+i*12,30,8,1,'#2a2a2a','#444',1));
+  svg.appendChild(line(bx+22,by,bx+22,vccY,'#ff4444',2.5));
+  svg.appendChild(text(bx+30,vccY-2,'+','#ff4444',11,'start','bold'));
+  svg.appendChild(line(bx+22,by+86,bx+22,gndY,'#4488ff',2.5));
+  svg.appendChild(text(bx+30,gndY+12,'−','#4488ff',11,'start','bold'));
+
+  // Switch
+  const swx=62, swy=vccY-10;
+  svg.appendChild(line(bx+22,vccY,swx,vccY,'#ff4444',2));
+  svg.appendChild(rect(swx,swy,46,20,4,'#1a1a1a','#ff8c00',1.5));
+  svg.appendChild(text(swx+23,swy+13,'SW1','#ff8c00',8));
+  svg.appendChild(circle(swx+9,swy+10,2.5,'none','#ff8c00',1.5));
+  svg.appendChild(circle(swx+37,swy+10,2.5,'none','#ff8c00',1.5));
+  svg.appendChild(line(swx+12,swy+7,swx+35,swy+5,'#ff8c00',1.5));
+
+  // VCC rail
+  svg.appendChild(line(swx+46,vccY,W-14,vccY,'#ff4444',2.5));
+  svg.appendChild(text(W-12,vccY+4,'VCC+','#ff4444',9,'start'));
+  // GND rail
+  svg.appendChild(line(bx+22,gndY,W-14,gndY,'#4488ff',2.5));
+  svg.appendChild(text(W-12,gndY+4,'GND−','#4488ff',9,'start'));
+
+  // Column labels
+  for(let c=0;c<COLS;c++){
+    const x=ox+c*colStep;
+    svg.appendChild(text(x,vccY-10,`C${c+1}`,'#2d4a2d',8));
+  }
+
+  // 50 LED branches
+  const spanH=gndY-vccY, slotH=spanH/ROWS;
+  for(let row=0;row<ROWS;row++){
+    const st=vccY+row*slotH, sb=st+slotH;
+    // row label
+    svg.appendChild(text(ox-16,st+slotH/2+4,`L${row+1}`,'#2d4a2d',8));
+    // intermediate bus lines (dashed)
+    if(row>0) svg.appendChild(line(ox,st,ox+(COLS-1)*colStep,st,'#223322',1,'4,3'));
+
+    for(let col=0;col<COLS;col++){
+      const x=ox+col*colStep;
+      const ledNum=row*COLS+col+1;
+
+      // VCC tap dot + wire down
+      svg.appendChild(circle(x,st,2.8,'#ff4444'));
+      const ry=st+6;
+      svg.appendChild(line(x,st,x,ry,'#ff4444',1.5));
+
+      // Resistor
+      svg.appendChild(rect(x-7,ry,14,20,2,'#1a1a1a','#ffcc00',1.3));
+      svg.appendChild(text(x,ry+13,'330','#ffcc00',6));
+
+      // Wire → LED
+      const ly=ry+26;
+      svg.appendChild(line(x,ry+20,x,ly,'#ccc',1.3));
+
+      // LED diode symbol
+      const lb=ly+15;
+      svg.appendChild(el('polygon',{points:`${x},${ly} ${x-7},${lb} ${x+7},${lb}`,fill:'#00ffcc','fill-opacity':0.2,stroke:'#00ffcc','stroke-width':1.3}));
+      svg.appendChild(line(x-7,lb,x+7,lb,'#00ffcc',2));
+      // light rays
+      svg.appendChild(line(x+5,ly+5,x+10,ly-1,'#00ffcc',0.9,'2,1'));
+      svg.appendChild(line(x+7,ly+8,x+12,ly+2,'#00ffcc',0.9,'2,1'));
+      // LED number
+      svg.appendChild(text(x,lb+8,String(ledNum).padStart(2,'0'),'#3a5a3a',6));
+
+      // Wire → GND tap dot
+      svg.appendChild(line(x,lb,x,sb,'#4488ff',1.5));
+      svg.appendChild(circle(x,sb,2.8,'#4488ff'));
+    }
+  }
+
+  document.getElementById('schematic-wrap').appendChild(svg);
+}
+
+// ─── LAYOUT ────────────────────────────────────────────
+function buildLayout() {
+  const COLS=10, ROWS=5;
+  const cellW=74, cellH=78;
+  const mx=52, my=50;
+  const W=mx*2+COLS*cellW;
+  const H=my*2+ROWS*cellH+54;
+
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'xMidYMid meet'});
+  svg.appendChild(rect(0,0,W,H,0,'#08080f'));
+
+  // Mostruário border
+  svg.appendChild(rect(mx-18,my-18,COLS*cellW+36,ROWS*cellH+36,10,'#0c0c1a','#2a2a44',2));
+  svg.appendChild(text(W/2,my-24,'MOSTRUÁRIO HOT WHEELS 5×10','#2a2a44',9,'middle'));
+
+  const vccY=my-10, gndY=my+ROWS*cellH+10;
+
+  // VCC rail
+  svg.appendChild(line(mx,vccY,mx+(COLS-1)*cellW,vccY,'#ff4444',3));
+  svg.appendChild(text(mx-8,vccY+4,'VCC+','#ff4444',9,'end'));
+  // GND rail
+  svg.appendChild(line(mx,gndY,mx+(COLS-1)*cellW,gndY,'#4488ff',3));
+  svg.appendChild(text(mx-8,gndY+4,'GND−','#4488ff',9,'end'));
+
+  for(let row=0;row<ROWS;row++){
+    for(let col=0;col<COLS;col++){
+      const n=row*COLS+col+1;
+      const cx=mx+col*cellW, cellTop=my+row*cellH;
+      const cy=cellTop+cellH/2;
+
+      // cell bg
+      svg.appendChild(rect(cx-20,cellTop+4,40,70,7,'#0e0e1e','#1a1a2e',1));
+      // VCC wire
+      svg.appendChild(line(cx,vccY,cx,cellTop+16,'#ff4444',1.5));
+      // resistor
+      svg.appendChild(rect(cx-9,cellTop+16,18,13,2,'#111','#ffcc00',1.3));
+      svg.appendChild(text(cx,cellTop+25,'330Ω','#ffcc00',6));
+      // wire res → LED
+      svg.appendChild(line(cx,cellTop+29,cx,cellTop+37,'#888',1.3));
+      // LED glow
+      svg.appendChild(circle(cx,cellTop+48,13,'#00ffcc',null,0));
+      svg.setAttributeNS(null,'overflow','visible');
+      const glow=circle(cx,cellTop+48,13,'#00ffcc',null,0);
+      glow.setAttribute('fill-opacity',0.04);
+      svg.appendChild(glow);
+      svg.appendChild(circle(cx,cellTop+48,9,'#00ffcc','#00ffcc',1.5));
+      svg.appendChild(circle(cx,cellTop+48,9,'#00ffcc',null,0));
+      {const c2=circle(cx,cellTop+48,9,'#00ffcc',null,0);c2.setAttribute('fill-opacity',0.12);svg.appendChild(c2);}
+      {const c3=circle(cx,cellTop+48,4,'#00ffcc',null,0);c3.setAttribute('fill-opacity',0.65);svg.appendChild(c3);}
+      // number
+      svg.appendChild(text(cx,cellTop+52,String(n).padStart(2,'0'),'#003d2e',5.5,'middle','bold'));
+      // wire → GND
+      svg.appendChild(line(cx,cellTop+57,cx,gndY,'#4488ff',1.5));
+      // tap dots
+      svg.appendChild(circle(cx,vccY,3,'#ff4444'));
+      svg.appendChild(circle(cx,gndY,3,'#4488ff'));
+      // col label
+      if(row===0) svg.appendChild(text(cx,my-24,`C${col+1}`,'#333355',8));
+    }
+    svg.appendChild(text(mx+COLS*cellW+12,my+row*cellH+cellH/2+4,`L${row+1}`,'#333355',8,'start'));
+  }
+
+  // Battery/switch box
+  const bx=8,by=H-62;
+  svg.appendChild(rect(bx,by,108,54,4,'#110008','#ff3300',1.5));
+  svg.appendChild(text(bx+54,by+13,'4× PILHA AA (6V)','#ff8c00',8));
+  svg.appendChild(text(bx+54,by+27,'[ SW ON/OFF ]','#ff4444',9,'middle','bold'));
+  svg.appendChild(text(bx+54,by+42,'+  →  VCC rail','#555',7.5));
+  svg.appendChild(text(bx+54,by+53,'−  →  GND rail','#555',7.5));
+
+  document.getElementById('layout-wrap').appendChild(svg);
+}
+
+buildSchematic();
+buildLayout();
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
